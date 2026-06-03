@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "valioop-core"
+version = "1.0.0"
+description = "Shared contract and registry layer for the ValiOOP CLI ecosystem."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ValiOOP" }]
+keywords = ["valioop", "cli", "contracts", "registry"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+
+# Zero runtime dependencies. This is a deliberate, load-bearing constraint:
+# valioop-core is the only shared dependency in the ecosystem and must stay
+# light and import-free of any Phase tool.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "mypy",
+    "ruff",
+]
+# The 'integration' extra pulls in the real Phase tools. valioop-core never
+# imports these at module level — they are discovered at runtime through the
+# 'valioop.tools' entry-point group. This extra exists only to make a full
+# end-to-end install convenient.
+integration = [
+    "valioop-envcheck>=1.0.0,<2.0.0",
+    "valioop-dataload>=1.0.0,<2.0.0",
+    "valioop-configcheck>=1.0.0,<2.0.0",
+    "valioop-scaffold>=1.0.0,<2.0.0",
+]
+
+[project.scripts]
+valioop = "valioop.core.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/valioop/valioop-core"
+Repository = "https://github.com/valioop/valioop-core"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/valioop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "C4",   # comprehensions
+    "SIM",  # simplify
+    "RUF",  # ruff-specific
+]
+# Status/Phase/Severity are intentionally `(str, Enum)` per the ValiOOP contract
+# spec, not `enum.StrEnum`. Keep the explicit base classes.
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B018"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+namespace_packages = true
+explicit_package_bases = true
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+no_implicit_reexport = true
+files = ["src", "tests"]
